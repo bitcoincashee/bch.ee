@@ -110,6 +110,26 @@ main.container {
 .nav-btn:hover { color: var(--text); background: var(--bg-card); }
 .nav-btn.active { color: var(--accent); background: var(--accent-dim); }
 
+/* The sections' buttons get the line height of the page links beside them,
+   so a row is level whichever it holds (a button's own would also grow
+   with the emoji in it) */
+button.nav-btn { line-height: inherit; }
+
+/* SoloChance.org's own logo, where the other buttons have an emoji: takes
+   an emoji's room (1.25em with its margin), so the bar wraps as it would
+   with one */
+.nav-logo {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: .1em;
+  vertical-align: -.22em;
+}
+
+/* A little smaller and tighter at every width, which makes up for the room
+   the emojis take, so the bar wraps into as many rows as it did without them
+   (on a desktop that is still one row beside the logo) */
+.nav .nav-btn { font-size: .85rem; padding: .4rem; }
+
 /* ── Sections ── */
 
 .section { display: none; }
