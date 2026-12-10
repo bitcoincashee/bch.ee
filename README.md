@@ -38,7 +38,7 @@ The pool fee is **2%** of the full block reward, taken first — before the 1 BC
 
 The frontend is a static site with no build step:
 
-- `index.html` — Home, Connect, My Stats, Blocks
+- `index.html` — Home, Connect, My Stats, Blocks, Hall of Fame
 - `faq.html` — Frequently Asked Questions
 - `terms.html` — Terms of Service
 - `privacy.html` — Privacy Policy

@@ -125,10 +125,12 @@ button.nav-btn { line-height: inherit; }
   vertical-align: -.22em;
 }
 
-/* A little smaller and tighter at every width, which makes up for the room
-   the emojis take, so the bar wraps into as many rows as it did without them
-   (on a desktop that is still one row beside the logo) */
-.nav .nav-btn { font-size: .85rem; padding: .4rem; }
+/* Narrower than a desktop: a little smaller and tighter, which makes up for
+   the room the emojis take, so the bar wraps into as many rows as it did
+   without them */
+@media (max-width: 1024px) {
+  .nav .nav-btn { font-size: .85rem; padding: .4rem; }
+}
 
 /* ── Sections ── */
 
@@ -1284,13 +1286,17 @@ code.connect-value {
 /* tbody/thead added for specificity: .workers-table's right-align rule
    (td/th:not(:first-child)) is otherwise equal and declared later */
 .block-payouts-table tbody td:nth-child(2),
-.block-payouts-table thead th:nth-child(2) {
+.block-payouts-table thead th:nth-child(2),
+.hof-table tbody td:nth-child(2),
+.hof-table thead th:nth-child(2) {
   text-align: left;
 }
 
 /* Unlike the Best Shares page's 3-line clamp, always show the whole address:
-   on a phone this table sits inside a block card, with little width left */
-.block-payouts-table .bs-address {
+   on a phone this table sits inside a block card, with little width left
+   (and the Hall of Fame's is the only thing that says who a row is) */
+.block-payouts-table .bs-address,
+.hof-table .bs-address {
   display: block;
   -webkit-line-clamp: none;
   line-clamp: none;
@@ -2232,7 +2238,8 @@ code.connect-value {
    full even if the fixed column is tight on very narrow viewports. Same
    for the # column of each found block's Payouts dropdown. */
 #bestshares-table tbody td:first-child,
-.block-payouts-table tbody td:first-child {
+.block-payouts-table tbody td:first-child,
+.hof-table tbody td:first-child {
   overflow: visible;
   text-overflow: clip;
   max-width: none;
@@ -2247,7 +2254,8 @@ code.connect-value {
 .block-payouts-table tbody tr.block-finder-row td:first-child { box-shadow: inset 3px 0 0 var(--accent); white-space: normal; }
 .block-payouts-table tbody tr.block-finder-row td:not(:first-child) { color: var(--text); }
 
-.block-payouts-table tbody tr:hover td {
+.block-payouts-table tbody tr:hover td,
+.hof-table tbody tr:hover td {
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -2255,7 +2263,8 @@ code.connect-value {
 .sort-th:hover { color: var(--text); }
 .sort-th.sort-active { color: var(--accent); }
 
-#bestshares-table-card:hover {
+#bestshares-table-card:hover,
+#hof-card:hover {
   transform: none;
   box-shadow: none;
   background: var(--bg-card);
@@ -2286,6 +2295,45 @@ code.connect-value {
   0%, 100% { transform: rotate(-28deg); }
   50%       { transform: rotate(12deg); }
 }
+
+/* ── Hall of Fame ──
+   Every address the found blocks have paid (see renderHallOfFame() in
+   app.js). Its address, # and hover rules are the Payouts dropdown's above.
+   Each count is in a row twice: in a column of its own (.hof-col) and as a
+   chip under the address (.hof-chips). The columns are shown where there's
+   room for them, the chips on narrower screens (see the 900px breakpoint
+   below). */
+
+.hof-table td.hof-col,
+.hof-table tbody td:last-child {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* A count the address doesn't have: a faint dash, so the ones it does
+   have stand out */
+.hof-table td.hof-none {
+  color: var(--muted);
+  opacity: .4;
+}
+
+/* The column headings' 🏆 🧱, at a size they can be told apart at (a
+   heading's own text is small caps) */
+.hof-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+  vertical-align: -.12em;
+}
+
+.hof-chips { display: none; }
+
+.hof-note {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-top: .85rem;
+}
+
+.hof-note a { color: var(--accent); }
 
 /* ── Info tooltip ── */
 
@@ -2475,6 +2523,20 @@ code.connect-value {
 
 /* ── Responsive ── */
 
+/* Hall of Fame: once the count columns would squeeze the address onto
+   three lines, they fold into a line of chips under it ("🏆 ×2  🧱 ×9") */
+@media (max-width: 900px) {
+  .hof-col { display: none; }
+  .hof-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .1rem .7rem;
+    margin-top: .3rem;
+    font-size: .78rem;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 780px) {
   #chances-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2523,7 +2585,9 @@ code.connect-value {
   .effort-slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; }
 
   .block-payouts-table th,
-  .block-payouts-table td {
+  .block-payouts-table td,
+  .hof-table th,
+  .hof-table td {
     padding-left: .4rem;
     padding-right: .4rem;
   }
@@ -2532,9 +2596,24 @@ code.connect-value {
   /* width:100% makes the auto table layout give the address every spare
      pixel (# and Payout shrink to their narrowest), and the smaller
      font fits a 54-char CashAddr on 3 lines at a 390px-wide phone */
-  .block-payouts-table tbody td:nth-child(2) { width: 100%; }
-  .block-payouts-table .bs-address { font-size: .78rem; }
+  .block-payouts-table tbody td:nth-child(2),
+  .hof-table tbody td:nth-child(2) { width: 100%; }
+  .block-payouts-table .bs-address,
+  .hof-table .bs-address { font-size: .78rem; }
   .block-when { justify-self: start; }
 
   .sponsor-banner-logo { height: 32px; }
+}
+
+/* Hall of Fame on the narrowest phones: tighter cells and smaller type,
+   which make up for the room a shared rank ("57–60") takes from the address
+   next to it (after the 600px rules above, which this adjusts) */
+@media (max-width: 380px) {
+  .hof-table th,
+  .hof-table td {
+    padding-left: .25rem;
+    padding-right: .25rem;
+  }
+  .hof-table tbody td:first-child { font-size: .72rem; }
+  .hof-table .bs-address { min-width: 13ch; font-size: .75rem; }
 }
